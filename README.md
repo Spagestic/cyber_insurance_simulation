@@ -1,5 +1,5 @@
-
 # ROOT Strategy: Cloud Provider Concentration Limits
+
 ## Cyber Insurance Portfolio Risk Simulation
 
 **Thesis**: Applying Natural Catastrophe Geographic Concentration Limits to Cloud-Based Systemic Risk in Cyber Insurance
@@ -44,7 +44,25 @@ thesis_simulation/
 
 ## 🚀 Quick Start
 
-### 1. Install Dependencies
+### 1. Create and Activate Virtual Environment
+
+It is recommended to use a local Python virtual environment for isolation:
+
+**On Windows (PowerShell):**
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+```
+
+**On macOS/Linux:**
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+### 2. Install Dependencies
 
 ```bash
 pip install -r requirements.txt
@@ -57,6 +75,7 @@ python main_analysis.py
 ```
 
 This will:
+
 - Generate 4 portfolios (Baseline, 25%, 20%, 15% concentration caps)
 - Run 10,000 Monte Carlo iterations for each
 - Generate comparison tables and visualizations
@@ -77,6 +96,7 @@ Compares simulation outputs to AWS October 2025 empirical data.
 ## 📊 Key Parameters (Calibrated to Real Data)
 
 ### Cloud Market Shares
+
 - AWS: 32% (Canalys 2024-2025)
 - Azure: 23%
 - GCP: 10%
@@ -84,17 +104,20 @@ Compares simulation outputs to AWS October 2025 empirical data.
 - Other: 10%
 
 ### Digital Hurricane (Calibrated to AWS October 2025 Outage)
+
 - Duration: 15.5 hours
 - Empirical Loss Range: $38M - $581M (CyberCube)
 - Midpoint: $310M
 - Annual Probability: 2% (1-in-50 year event)
 
 ### Ransomware
+
 - Base Frequency: 4.8% annually (FBI IC3 2024)
 - Loss Distribution: Lognormal (μ=12.5, σ=1.8)
 - Average Loss: ~$350K (Coalition 2025)
 
 ### Risk Metrics
+
 - VaR Confidence Level: 99.5% (Solvency II)
 - Capital Ratio: 20% of annual premium
 - Business Interruption Waiting Period: 10 hours
@@ -104,11 +127,13 @@ Compares simulation outputs to AWS October 2025 empirical data.
 ## 📈 Expected Results
 
 ### Baseline (No Concentration Cap)
+
 - HHI: ~0.30-0.35 (concentrated)
 - VaR(99.5%): $[TBD]M
 - Insolvency Probability: [TBD]%
 
 ### 20% Concentration Cap (Recommended)
+
 - HHI: ~0.20-0.25 (diversified)
 - VaR(99.5%): Reduced by [TBD]%
 - Insolvency Probability: Reduced to [TBD]%
@@ -121,6 +146,7 @@ Compares simulation outputs to AWS October 2025 empirical data.
 ### Modify Parameters
 
 Edit `config.py` to adjust:
+
 - Portfolio size (`N_INSUREDS`)
 - Monte Carlo iterations (`N_ITERATIONS`)
 - Digital Hurricane probability (`DIGITAL_HURRICANE_ANNUAL_PROB`)
@@ -131,11 +157,13 @@ Edit `config.py` to adjust:
 ### Run Individual Modules
 
 **Generate Portfolio Only**:
+
 ```bash
 python portfolio_generator.py
 ```
 
 **Run Simulation on Existing Portfolio**:
+
 ```python
 from portfolio_generator import PortfolioGenerator
 from monte_carlo_simulation import CyberRiskSimulator
@@ -157,9 +185,10 @@ sim.print_results_summary()
 ### CSV Files
 
 1. **scenario_comparison.csv**: Summary table comparing all scenarios
+
    - Columns: HHI, VaR, CVaR, Insolvency Prob, Premium, Opportunity Cost
 
-2. **[scenario]_detailed.csv**: Full iteration-level results
+2. **[scenario]\_detailed.csv**: Full iteration-level results
    - Columns: iteration, loss, loss_ratio
 
 ### Figures (300 DPI, publication-ready)
@@ -177,21 +206,25 @@ sim.print_results_summary()
 ## 📚 Using Results in Thesis
 
 ### Methodology Section (Chapter 3)
+
 - Cite parameters from `config.py`
 - Include portfolio construction logic from `portfolio_generator.py`
 - Reference AWS calibration parameters
 
 ### Results Section (Chapter 4)
+
 - **Table 4.3**: Import `scenario_comparison.csv`
 - **Figure 4.2**: Use `var_comparison.png`
 - **Figure 4.3**: Use `insolvency_comparison.png`
 - **Figure 4.5**: Use `efficient_frontier.png`
 
 ### Validation Section (4.5)
+
 - **Table 4.6**: Use outputs from `validation.py`
 - **Figure 4.X**: Use `validation_distribution.png`
 
 ### Discussion Section (Chapter 5)
+
 - Interpret optimal threshold (likely 20% cap)
 - Discuss efficient frontier results
 - Compare to NatCat concentration limits
@@ -203,22 +236,27 @@ sim.print_results_summary()
 ### Common Issues
 
 **1. Import Errors**
+
 ```bash
 ModuleNotFoundError: No module named 'numpy'
 ```
+
 **Solution**: Install dependencies with `pip install -r requirements.txt`
 
 **2. Memory Error (Large Iterations)**
 If running >10,000 iterations causes memory issues:
+
 - Reduce `N_ITERATIONS` in `config.py` to 5,000
 - Or run scenarios sequentially instead of storing all results
 
 **3. Simulation Takes Too Long**
+
 - Reduce `N_INSUREDS` to 500 for testing
 - Use `n_iterations=1000` for quick validation
 - Full 10,000 iterations recommended for final thesis results
 
 **4. Results Don't Match AWS Empirical Range**
+
 - Check Digital Hurricane parameters in `config.py`
 - Verify portfolio revenue distribution is realistic
 - Consider that real insurers have reinsurance (not modeled)
@@ -228,25 +266,30 @@ If running >10,000 iterations causes memory issues:
 ## 📖 Code Documentation
 
 ### config.py
+
 - **Purpose**: Central configuration for all parameters
 - **Key Function**: `validate_config()` checks parameter consistency
 
 ### portfolio_generator.py
+
 - **Class**: `PortfolioGenerator`
 - **Key Method**: `generate_portfolio(concentration_cap=None)`
 - **Returns**: DataFrame with 1,000 insureds
 
 ### monte_carlo_simulation.py
+
 - **Class**: `CyberRiskSimulator`
 - **Key Method**: `run_simulation(n_iterations, include_hurricane=True)`
 - **Returns**: Dict with VaR, CVaR, insolvency metrics
 
 ### main_analysis.py
+
 - **Class**: `ConcentrationAnalysis`
 - **Key Method**: `run_all_scenarios(n_iterations)`
 - **Creates**: Comparison tables + 5 visualizations
 
 ### validation.py
+
 - **Class**: `EmpiricialValidation`
 - **Key Method**: `run_validation(n_iterations)`
 - **Output**: Statistical comparison to AWS outage
@@ -258,9 +301,9 @@ If running >10,000 iterations causes memory issues:
 If using this code in your thesis, please cite:
 
 ```
-[Your Name]. (2026). ROOT Strategy: Applying Natural Catastrophe 
-Geographic Concentration Limits to Cloud-Based Systemic Risk in 
-Cyber Insurance. [Institution]. Monte Carlo simulation code available at: 
+[Your Name]. (2026). ROOT Strategy: Applying Natural Catastrophe
+Geographic Concentration Limits to Cloud-Based Systemic Risk in
+Cyber Insurance. [Institution]. Monte Carlo simulation code available at:
 [GitHub URL or institutional repository]
 ```
 
